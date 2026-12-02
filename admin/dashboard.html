@@ -9,6 +9,9 @@
     <link rel="shortcut icon" href="../media/WhatsApp Image 2026-08-18 at 5.51.36 AM.jpeg" type="image/x-icon">
     <!-- SheetJS for Spreadsheet Export (.xlsx / .csv) -->
     <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <!-- Chart.js for Interactive Analytics Charts -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+    <link rel="stylesheet" href="./analytics-reports.css">
     <style>
         * {
             margin: 0;
@@ -1420,6 +1423,13 @@
             </a>
         </li>
         <li>
+            <a class="nav-link" data-view="analyticsReports">
+                <i class="fas fa-chart-line"></i>
+                <span>Analytics &amp; Reports</span>
+                <span class="badge-count" style="background:rgba(156,200,51,0.28); color:#d9f99d;">Reports</span>
+            </a>
+        </li>
+        <li>
             <a class="nav-link" data-view="allStudents">
                 <i class="fas fa-users"></i>
                 <span>All Registrations</span>
@@ -1517,6 +1527,16 @@
 
         <!-- VIEW 1: OVERVIEW & ANALYTICS -->
         <section class="dashboard-view active" id="view-overview">
+            <div class="ar-hero-bar">
+                <div>
+                    <h2><i class="fas fa-chart-line"></i> Mobilization Intelligence &amp; Executive Reporting</h2>
+                    <p>Analyze institution work-rates, captain performance, registration growth, and export formatted Excel &amp; print-ready PDF reports.</p>
+                </div>
+                <button type="button" class="ar-btn-primary-banner" id="btnOpenAnalyticsReports" onclick="switchView('analyticsReports')">
+                    <i class="fas fa-chart-bar"></i> Generate Analytics Report
+                </button>
+            </div>
+
             <div class="kpi-grid">
                 <div class="kpi-card">
                     <div class="kpi-icon students"><i class="fas fa-user-graduate"></i></div>
@@ -1595,6 +1615,369 @@
                             <p style="font-size:0.8rem; color:var(--text-muted);">
                                 Go to the <strong>Coupon & Export Hub</strong> to filter by any Campus Captain's code and download complete spreadsheet datasets.
                             </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW 1B: COMPREHENSIVE ANALYTICS & REPORTING -->
+        <section class="dashboard-view" id="view-analyticsReports">
+            <div class="ar-filter-card">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:1rem;">
+                    <div>
+                        <h2 style="font-size:1.3rem; font-weight:800; color:var(--primary-dark); display:flex; align-items:center; gap:9px;">
+                            <i class="fas fa-chart-bar"></i> Comprehensive Mobilization Analytics &amp; Reporting
+                        </h2>
+                        <p style="font-size:0.84rem; color:var(--text-muted); margin-top:2px;">
+                            Filter mobilization records, inspect work-rates &amp; trends, and export multi-sheet Excel workbooks or print-ready PDF reports.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="ar-filter-grid">
+                    <div class="ar-field">
+                        <label for="arPeriod">Reporting Period</label>
+                        <select id="arPeriod">
+                            <option value="today">Today</option>
+                            <option value="last7days">Last 7 Days</option>
+                            <option value="last30days" selected>Last 30 Days</option>
+                            <option value="thisMonth">This Month</option>
+                            <option value="previousMonth">Previous Month</option>
+                            <option value="custom">Custom Date Range</option>
+                            <option value="allTime">All-Time Report</option>
+                        </select>
+                    </div>
+                    <div class="ar-field" id="arCustomStartWrap" style="display:none;">
+                        <label for="arStartDate">Start Date (WAT)</label>
+                        <input type="date" id="arStartDate">
+                    </div>
+                    <div class="ar-field" id="arCustomEndWrap" style="display:none;">
+                        <label for="arEndDate">End Date (WAT)</label>
+                        <input type="date" id="arEndDate">
+                    </div>
+                    <div class="ar-field">
+                        <label for="arInstitution">Institution</label>
+                        <select id="arInstitution">
+                            <option value="ALL">All Institutions</option>
+                        </select>
+                    </div>
+                    <div class="ar-field">
+                        <label for="arMembership">Membership Category</label>
+                        <select id="arMembership">
+                            <option value="combined">Combined (All Members)</option>
+                            <option value="student">Students Only</option>
+                            <option value="staff">Staff Only</option>
+                        </select>
+                    </div>
+                    <div class="ar-field">
+                        <label for="arLeader">Captain / Coordinator</label>
+                        <select id="arLeader">
+                            <option value="ALL">All Captains &amp; Coordinators</option>
+                        </select>
+                    </div>
+                    <div class="ar-field">
+                        <label for="arReportType">Report Focus</label>
+                        <select id="arReportType">
+                            <option value="comprehensive">Comprehensive Full Report</option>
+                            <option value="executive">Executive Summary</option>
+                            <option value="institution">Institution Performance &amp; Work-Rate</option>
+                            <option value="captain">Captain &amp; Coordinator Performance</option>
+                            <option value="trends">Registration Growth &amp; Trends</option>
+                            <option value="validation">PVC &amp; VIN Validation Audit</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="ar-action-bar">
+                    <div class="ar-action-btns">
+                        <button type="button" class="ar-btn ar-btn-generate" id="arBtnGenerate">
+                            <i class="fas fa-sync-alt"></i> Generate Report
+                        </button>
+                        <button type="button" class="ar-btn ar-btn-excel" id="arBtnExcel">
+                            <i class="fas fa-file-excel"></i> Download Excel (.xlsx)
+                        </button>
+                        <button type="button" class="ar-btn ar-btn-pdf" id="arBtnPdf">
+                            <i class="fas fa-file-pdf"></i> Download Print-Ready PDF
+                        </button>
+                    </div>
+                    <span style="font-size:0.78rem; color:var(--text-muted);">
+                        <i class="fas fa-globe-africa"></i> Timezone: Africa/Lagos (WAT, UTC+1)
+                    </span>
+                </div>
+            </div>
+
+            <!-- Async Loading & Progress Banner -->
+            <div class="ar-progress-banner" id="arProgressBanner">
+                <div class="ar-progress-top">
+                    <span id="arProgressLabel"><i class="fas fa-spinner fa-spin"></i> Processing report...</span>
+                    <span id="arProgressPct">0%</span>
+                </div>
+                <div class="ar-progress-track">
+                    <div class="ar-progress-bar" id="arProgressBar"></div>
+                </div>
+            </div>
+
+            <div id="arReportContent" style="display:none;">
+                <div class="ar-meta-strip" id="arMetaStrip"></div>
+
+                <!-- Sub-Navigation Tabs -->
+                <div class="ar-subtabs">
+                    <button type="button" class="ar-subtab-btn active" data-ar-tab="all"><i class="fas fa-layer-group"></i> Full Report</button>
+                    <button type="button" class="ar-subtab-btn" data-ar-tab="executive"><i class="fas fa-tachometer-alt"></i> Executive Summary</button>
+                    <button type="button" class="ar-subtab-btn" data-ar-tab="institutions"><i class="fas fa-university"></i> Institutions &amp; Work-Rate</button>
+                    <button type="button" class="ar-subtab-btn" data-ar-tab="captains"><i class="fas fa-user-tie"></i> Captains &amp; Coordinators</button>
+                    <button type="button" class="ar-subtab-btn" data-ar-tab="trends"><i class="fas fa-chart-line"></i> Growth &amp; Trends</button>
+                    <button type="button" class="ar-subtab-btn" data-ar-tab="validation"><i class="fas fa-id-card"></i> PVC &amp; VIN Audit</button>
+                </div>
+
+                <!-- PANEL: EXECUTIVE SUMMARY -->
+                <div class="ar-section-panel active" data-ar-panel="executive">
+                    <div class="ar-kpi-grid" id="arExecKpiGrid"></div>
+                    <div class="ar-summary-box">
+                        <h4><i class="fas fa-clipboard-check"></i> Automated Statistical Summary</h4>
+                        <ul id="arExecSummaryList"></ul>
+                    </div>
+                    <div class="ar-disclosure" id="arDataDisclosure"></div>
+                    <div class="ar-charts-grid">
+                        <div class="ar-chart-card">
+                            <h4><i class="fas fa-users"></i> Student vs Staff Distribution</h4>
+                            <p class="ar-chart-sub">Composition of records within the selected filters</p>
+                            <div class="ar-chart-wrap"><canvas id="arChartStudentStaff"></canvas></div>
+                        </div>
+                        <div class="ar-chart-card">
+                            <h4><i class="fas fa-chart-pie"></i> Institution Contribution (%)</h4>
+                            <p class="ar-chart-sub">Share of total registrations across institutions</p>
+                            <div class="ar-chart-wrap"><canvas id="arChartInstContribution"></canvas></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PANEL: INSTITUTIONS & WORK-RATE -->
+                <div class="ar-section-panel active" data-ar-panel="institutions">
+                    <div class="ar-disclosure" id="arWorkRateNotice"></div>
+                    <div class="ar-charts-grid">
+                        <div class="ar-chart-card">
+                            <h4><i class="fas fa-chart-bar"></i> Institution Registration Comparison</h4>
+                            <p class="ar-chart-sub">Total registered members vs new registrations in the selected period</p>
+                            <div class="ar-chart-wrap"><canvas id="arChartInstComparison"></canvas></div>
+                        </div>
+                        <div class="ar-insight-card">
+                            <h5><i class="fas fa-bolt"></i> Work-Rate &amp; Momentum Highlights</h5>
+                            <div style="margin-bottom:0.9rem;">
+                                <div style="font-size:0.76rem; font-weight:700; text-transform:uppercase; color:var(--text-muted); margin-bottom:6px;">Improving Institutions (Positive Growth)</div>
+                                <ul class="ar-insight-list" id="arImprovingInstList"></ul>
+                            </div>
+                            <div>
+                                <div style="font-size:0.76rem; font-weight:700; text-transform:uppercase; color:var(--text-muted); margin-bottom:6px;">Lowest Period Intake Institutions</div>
+                                <ul class="ar-insight-list" id="arLowActivityInstList"></ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h3><i class="fas fa-university"></i> Institution Performance &amp; Work-Rate Breakdown</h3>
+                            <div class="table-controls">
+                                <div class="search-box">
+                                    <i class="fas fa-search"></i>
+                                    <input type="text" id="arInstSearch" placeholder="Filter institution...">
+                                </div>
+                                <select id="arInstSortSelect" class="filter-select">
+                                    <option value="totalMembers:desc">Sort: Total Registrations (High-Low)</option>
+                                    <option value="newInPeriod:desc">Sort: Period New (High-Low)</option>
+                                    <option value="growthCount:desc">Sort: Period Growth (High-Low)</option>
+                                    <option value="registrationsPerActiveCaptain:desc">Sort: Output / Active Captain (High-Low)</option>
+                                    <option value="vinValidationPct:desc">Sort: VIN Rate % (High-Low)</option>
+                                    <option value="pvcValidationPct:desc">Sort: PVC Rate % (High-Low)</option>
+                                    <option value="institution:asc">Sort: Name (A-Z)</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="table-wrap">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>#Tot</th>
+                                        <th>#Per</th>
+                                        <th>#Grw</th>
+                                        <th>#Tgt</th>
+                                        <th>Institution</th>
+                                        <th>Total</th>
+                                        <th>Share</th>
+                                        <th>Students</th>
+                                        <th>Staff</th>
+                                        <th>Period New</th>
+                                        <th>Prev Period</th>
+                                        <th>Growth</th>
+                                        <th>Asgn Cap</th>
+                                        <th>Act Cap</th>
+                                        <th>Staff Cap</th>
+                                        <th>Out/Cap</th>
+                                        <th>VIN Valid</th>
+                                        <th>PVC Valid</th>
+                                        <th>Target %</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="arInstTableBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PANEL: CAPTAINS & COORDINATORS -->
+                <div class="ar-section-panel active" data-ar-panel="captains">
+                    <div class="ar-insights-grid">
+                        <div class="ar-insight-card">
+                            <h5><i class="fas fa-trophy"></i> Highest Total Output</h5>
+                            <ul class="ar-insight-list" id="arHighTotalCapsList"></ul>
+                        </div>
+                        <div class="ar-insight-card">
+                            <h5><i class="fas fa-fire"></i> Highest Recent Period Activity</h5>
+                            <ul class="ar-insight-list" id="arHighRecentCapsList"></ul>
+                        </div>
+                        <div class="ar-insight-card">
+                            <h5><i class="fas fa-user-clock"></i> Zero Period Attribution Notice</h5>
+                            <p id="arZeroCapsSummary" style="font-size:0.82rem; color:var(--text-muted); line-height:1.45;"></p>
+                        </div>
+                    </div>
+
+                    <div class="ar-chart-card" style="margin-bottom:1.5rem;">
+                        <h4><i class="fas fa-crown"></i> Top Captain &amp; Coordinator Comparison</h4>
+                        <p class="ar-chart-sub">Total attributed registrations vs selected period output</p>
+                        <div class="ar-chart-wrap" style="height:340px;"><canvas id="arChartCaptainComp"></canvas></div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h3><i class="fas fa-user-shield"></i> Captain &amp; Coordinator Performance Table</h3>
+                            <div class="table-controls">
+                                <div class="search-box">
+                                    <i class="fas fa-search"></i>
+                                    <input type="text" id="arCapSearch" placeholder="Search name, institution, coupon...">
+                                </div>
+                                <select id="arCapRoleFilter" class="filter-select">
+                                    <option value="">All Roles</option>
+                                    <option value="Campus Captains">Campus Captains</option>
+                                    <option value="Staff Captains">Staff Captains</option>
+                                    <option value="Campus Coordinators">Campus Coordinators</option>
+                                    <option value="Staff Coordinator">Staff Coordinator</option>
+                                    <option value="NFSAN Coordinator">NFSAN Coordinator</option>
+                                </select>
+                                <select id="arCapSortSelect" class="filter-select">
+                                    <option value="totalAttributed:desc">Sort: Total Attributed (High-Low)</option>
+                                    <option value="periodAttributed:desc">Sort: Period Attributed (High-Low)</option>
+                                    <option value="growthCount:desc">Sort: Growth (High-Low)</option>
+                                    <option value="vinValidationPct:desc">Sort: VIN Validation % (High-Low)</option>
+                                    <option value="name:asc">Sort: Name (A-Z)</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="table-wrap">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>#Tot</th>
+                                        <th>#Per</th>
+                                        <th>Name</th>
+                                        <th>Role</th>
+                                        <th>Institution</th>
+                                        <th>Coupon</th>
+                                        <th>Target</th>
+                                        <th>Total Attr.</th>
+                                        <th>Period</th>
+                                        <th>Prev Period</th>
+                                        <th>Growth</th>
+                                        <th>VIN Valid</th>
+                                        <th>PVC Valid</th>
+                                        <th>Target %</th>
+                                        <th>Period Note</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="arCapTableBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PANEL: REGISTRATION GROWTH & TRENDS -->
+                <div class="ar-section-panel active" data-ar-panel="trends">
+                    <div class="ar-kpi-grid" id="arTrendKpis"></div>
+                    <div class="ar-charts-grid">
+                        <div class="ar-chart-card">
+                            <h4><i class="fas fa-chart-line"></i> Daily Registration Trend</h4>
+                            <p class="ar-chart-sub">Daily timestamped registrations (Africa/Lagos)</p>
+                            <div class="ar-chart-wrap"><canvas id="arChartDailyTrend"></canvas></div>
+                        </div>
+                        <div class="ar-chart-card">
+                            <h4><i class="fas fa-chart-bar"></i> Weekly Registration Trend</h4>
+                            <p class="ar-chart-sub">ISO week registration totals</p>
+                            <div class="ar-chart-wrap"><canvas id="arChartWeeklyTrend"></canvas></div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h3><i class="fas fa-calendar-check"></i> Time-Series Breakdown</h3>
+                            <div class="table-controls">
+                                <button type="button" class="btn-export" data-ar-trend="daily" style="padding:6px 14px; font-size:0.8rem;">Daily</button>
+                                <button type="button" class="btn-export" data-ar-trend="weekly" style="padding:6px 14px; font-size:0.8rem; opacity:0.65;">Weekly</button>
+                                <button type="button" class="btn-export" data-ar-trend="monthly" style="padding:6px 14px; font-size:0.8rem; opacity:0.65;">Monthly</button>
+                            </div>
+                        </div>
+                        <div class="table-wrap">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th id="arTrendColLabel">Date (WAT)</th>
+                                        <th>New Registrations</th>
+                                        <th>Students</th>
+                                        <th>Staff</th>
+                                        <th>Cumulative Total</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="arTrendTableBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PANEL: PVC & VIN VALIDATION AUDIT -->
+                <div class="ar-section-panel active" data-ar-panel="validation">
+                    <div class="ar-kpi-grid" id="arValidationKpis"></div>
+                    <div class="ar-charts-grid">
+                        <div class="ar-chart-card">
+                            <h4><i class="fas fa-id-card"></i> PVC Validation Distribution</h4>
+                            <p class="ar-chart-sub">Strict check: hasPvc === true</p>
+                            <div class="ar-chart-wrap"><canvas id="arChartPvcDist"></canvas></div>
+                        </div>
+                        <div class="ar-chart-card">
+                            <h4><i class="fas fa-barcode"></i> VIN Validation Distribution</h4>
+                            <p class="ar-chart-sub">Strict INEC format check: 17-20 alphanumeric characters</p>
+                            <div class="ar-chart-wrap"><canvas id="arChartVinDist"></canvas></div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h3><i class="fas fa-shield-alt"></i> Validation Performance by Institution</h3>
+                        </div>
+                        <div class="table-wrap">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Institution</th>
+                                        <th>Total Members</th>
+                                        <th>VIN Validated</th>
+                                        <th>VIN Not Validated</th>
+                                        <th>VIN Rate %</th>
+                                        <th>PVC Validated</th>
+                                        <th>PVC Not Validated</th>
+                                        <th>PVC Rate %</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="arValInstTableBody"></tbody>
+                            </table>
                         </div>
                     </div>
                 </div>
@@ -2700,6 +3083,7 @@
         // Update Title
         const titles = {
             overview: 'Overview & Analytics',
+            analyticsReports: 'Analytics & Reports',
             allStudents: 'All Registrations',
             campusCoordinators: 'Campus & Staff Coordinators',
             campusCaptains: 'Campus Captains',
@@ -2713,6 +3097,8 @@
 
         if (viewName === 'dataMaintenance') {
             loadMaintenanceData();
+        } else if (viewName === 'analyticsReports' && typeof window.initAnalyticsReportsView === 'function') {
+            window.initAnalyticsReportsView();
         }
     }
 
@@ -4575,5 +4961,6 @@
         fetchStudents();
     }
 </script>
+<script src="./analytics-reports.js"></script>
 </body>
 </html>
