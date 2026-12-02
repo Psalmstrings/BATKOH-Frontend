@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Institutional Head Portal | PBAT-KOH TEMA</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="shortcut icon" href="../media/WhatsApp Image 2026-08-18 at 5.51.36 AM.jpeg" type="image/x-icon">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --primary-dark: #089546;
+            --primary-deep: #056830;
+            --accent-lime: #9CC833;
+            --text-dark: #16351F;
+            --text-muted: #5F6F64;
+            --border-light: #DCE9DF;
+            --light-green: #F1F8F3;
+            --error-red: #dc2626;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #04391c 0%, #089546 55%, #092c17 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+            color: var(--text-dark);
+        }
+        .container { max-width: 480px; width: 100%; }
+        .login-card {
+            background: #ffffff;
+            border-radius: 1.5rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.35);
+            padding: 2.5rem 2.2rem;
+            border: 1px solid var(--border-light);
+        }
+        .logo-badge { text-align: center; margin-bottom: 1.5rem; }
+        .logo-icon {
+            width: 64px; height: 64px;
+            background: var(--light-green);
+            color: var(--primary-dark);
+            border-radius: 50%;
+            display: inline-flex; align-items: center; justify-content: center;
+            font-size: 1.8rem; margin-bottom: 0.85rem;
+            border: 2px solid var(--accent-lime);
+        }
+        .logo-badge h2 { font-size: 1.45rem; font-weight: 800; color: var(--primary-deep); }
+        .logo-badge p { color: var(--text-muted); font-size: 0.85rem; margin-top: 0.25rem; }
+        .portal-tag {
+            display: inline-block;
+            background: var(--light-green);
+            color: var(--primary-deep);
+            font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px;
+            padding: 4px 12px; border-radius: 20px; margin-top: 0.55rem;
+            border: 1px solid var(--border-light);
+        }
+        .notice-box {
+            background: #f0fdf4; border: 1px solid #bbf7d0; border-left: 4px solid var(--primary-dark);
+            padding: 0.85rem 1rem; border-radius: 0.75rem; margin-bottom: 1.4rem;
+            font-size: 0.82rem; color: #14532d; line-height: 1.45;
+        }
+        .form-group { margin-bottom: 1.2rem; }
+        label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.45rem; }
+        .input-wrapper { position: relative; }
+        .input-wrapper i.prefix-icon {
+            position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+            color: var(--text-muted); font-size: 0.95rem;
+        }
+        input {
+            width: 100%; padding: 12px 42px 12px 42px;
+            border: 1.5px solid var(--border-light); border-radius: 0.75rem;
+            font-size: 0.95rem; font-family: inherit; background: #fafbfc;
+        }
+        input:focus { outline: none; border-color: var(--primary-dark); background: #fff; box-shadow: 0 0 0 3px rgba(8,149,70,0.12); }
+        .password-toggle {
+            position: absolute; right: 14px; top: 50%; transform: translateY(-50%);
+            background: none; border: none; color: var(--text-muted); cursor: pointer; font-size: 0.95rem;
+        }
+        .btn-login {
+            width: 100%; padding: 13px; border: none; border-radius: 40px;
+            background: var(--primary-dark); color: #fff; font-size: 1rem; font-weight: 700;
+            cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px;
+            margin-top: 0.75rem; transition: 0.2s ease;
+        }
+        .btn-login:hover:not(:disabled) { background: var(--primary-deep); }
+        .btn-login:disabled { opacity: 0.6; cursor: not-allowed; }
+        .status-msg {
+            margin-top: 1.15rem; padding: 0.85rem; border-radius: 0.75rem;
+            font-size: 0.85rem; font-weight: 600; display: none; text-align: center;
+        }
+        .status-msg.error { display: block; background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
+        .status-msg.success { display: block; background: #d1fae5; color: #065f46; border: 1px solid #a7f3d0; }
+        .back-links {
+            display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+            margin-top: 1.6rem; padding-top: 1.1rem; border-top: 1px solid var(--border-light);
+            font-size: 0.83rem;
+        }
+        .back-links a { color: var(--primary-dark); text-decoration: none; font-weight: 600; display: inline-flex; align-items: center; gap: 5px; }
+        .back-links a:hover { text-decoration: underline; }
+        @media (max-width: 480px) {
+            .login-card { padding: 1.8rem 1.25rem; }
+            input { font-size: 16px !important; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="login-card">
+        <div class="logo-badge">
+            <div class="logo-icon"><i class="fas fa-landmark"></i></div>
+            <h2>Institutional Head Portal</h2>
+            <p>PBAT-KOH TEMA — Vice-Chancellor &amp; Leadership Monitoring</p>
+            <span class="portal-tag"><i class="fas fa-lock"></i> Institution-Isolated Access</span>
+        </div>
+
+        <div class="notice-box">
+            <i class="fas fa-info-circle"></i>
+            Authorized institutional representatives sign in with their registered email and personal password.
+            New representatives must first complete activation via the one-time setup link provided by the Super Admin.
+        </div>
+
+        <form id="instLoginForm">
+            <div class="form-group">
+                <label for="email"><i class="fas fa-envelope"></i> Institutional Representative Email</label>
+                <div class="input-wrapper">
+                    <i class="fas fa-at prefix-icon"></i>
+                    <input type="email" id="email" placeholder="vc@institution.edu.ng" required autocomplete="email">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="password"><i class="fas fa-key"></i> Password</label>
+                <div class="input-wrapper">
+                    <i class="fas fa-lock prefix-icon"></i>
+                    <input type="password" id="password" placeholder="Enter your password" required autocomplete="current-password">
+                    <button type="button" class="password-toggle" id="togglePassword" aria-label="Toggle password visibility">
+                        <i class="fas fa-eye" id="toggleIcon"></i>
+                    </button>
+                </div>
+            </div>
+
+            <button type="submit" class="btn-login" id="loginBtn">
+                <i class="fas fa-sign-in-alt"></i> Access Institution Dashboard
+            </button>
+            <div id="statusMessage" class="status-msg"></div>
+        </form>
+
+        <div class="back-links">
+            <a href="../index.html"><i class="fas fa-arrow-left"></i> Home</a>
+            <a href="../coordinator/login.html"><i class="fas fa-university"></i> Coordinator</a>
+            <a href="../admin/login.html"><i class="fas fa-user-shield"></i> Super Admin</a>
+        </div>
+    </div>
+</div>
+
+<script>
+    const API_BASE = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
+        ? 'http://localhost:3000/api'
+        : 'https://batkoh-backend.onrender.com/api';
+
+    document.getElementById('togglePassword').addEventListener('click', () => {
+        const inp = document.getElementById('password');
+        const icon = document.getElementById('toggleIcon');
+        const isPwd = inp.type === 'password';
+        inp.type = isPwd ? 'text' : 'password';
+        icon.className = isPwd ? 'fas fa-eye-slash' : 'fas fa-eye';
+    });
+
+    document.getElementById('instLoginForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const email = document.getElementById('email').value.trim();
+        const password = document.getElementById('password').value;
+        const btn = document.getElementById('loginBtn');
+        const msg = document.getElementById('statusMessage');
+
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Authenticating...';
+        msg.style.display = 'none';
+
+        try {
+            const res = await fetch(`${API_BASE}/institution/login`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email, password })
+            });
+            const data = await res.json();
+
+            if (res.ok && data.success) {
+                localStorage.setItem('institutionToken', data.token);
+                localStorage.setItem('institutionRep', JSON.stringify(data.representative));
+                msg.className = 'status-msg success';
+                msg.style.display = 'block';
+                msg.innerHTML = '<i class="fas fa-check-circle"></i> Authenticated! Redirecting to your institution dashboard...';
+                setTimeout(() => { window.location.href = 'dashboard.html'; }, 700);
+            } else {
+                msg.className = 'status-msg error';
+                msg.style.display = 'block';
+                msg.textContent = data.message || 'Authentication failed.';
+            }
+        } catch (err) {
+            msg.className = 'status-msg error';
+            msg.style.display = 'block';
+            msg.textContent = 'Network error. Please check your connection.';
+        } finally {
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fas fa-sign-in-alt"></i> Access Institution Dashboard';
+        }
+    });
+</script>
+</body>
+</html>

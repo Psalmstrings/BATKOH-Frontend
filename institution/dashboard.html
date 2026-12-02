@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Institutional Mobilization Dashboard | PBAT-KOH TEMA</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="shortcut icon" href="../media/WhatsApp Image 2026-08-18 at 5.51.36 AM.jpeg" type="image/x-icon">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+    <link rel="stylesheet" href="./institution-dashboard.css">
+</head>
+<body>
+
+<aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+        <div class="brand-icon"><i class="fas fa-landmark"></i></div>
+        <div class="brand-text">
+            <h2>PBAT-KOH <span>TEMA</span></h2>
+            <p>Institutional Portal</p>
+        </div>
+        <button type="button" class="btn-sidebar-close" id="sidebarCloseBtn" aria-label="Close Menu">
+            <i class="fas fa-times"></i>
+        </button>
+    </div>
+
+    <div class="inst-pill-box">
+        <div class="code" id="sideInstCode">—</div>
+        <div class="name" id="sideInstName">Loading institution...</div>
+    </div>
+
+    <ul class="sidebar-menu">
+        <li class="menu-header">Monitoring</li>
+        <li><a class="nav-link active" data-view="overview"><i class="fas fa-chart-pie"></i> <span>Overview</span></a></li>
+        <li><a class="nav-link" data-view="campusCaptains"><i class="fas fa-crown"></i> <span>Campus Captains</span> <span class="badge-count" id="badgeCampusCap">0</span></a></li>
+        <li><a class="nav-link" data-view="staffCaptains"><i class="fas fa-user-shield"></i> <span>Staff Captains</span> <span class="badge-count" id="badgeStaffCap">0</span></a></li>
+        <li><a class="nav-link" data-view="registrationAnalysis"><i class="fas fa-chart-line"></i> <span>Registration Analysis</span></a></li>
+        <li><a class="nav-link" data-view="validation"><i class="fas fa-id-card"></i> <span>PVC &amp; VIN Validation</span></a></li>
+        <li><a class="nav-link" data-view="members"><i class="fas fa-users"></i> <span>Members</span> <span class="badge-count" id="badgeMembers">0</span></a></li>
+
+        <li class="menu-header">Exports &amp; Profile</li>
+        <li><a class="nav-link" data-view="reports"><i class="fas fa-file-export"></i> <span>Reports</span></a></li>
+        <li id="navSettingsItem"><a class="nav-link" data-view="accountSettings"><i class="fas fa-user-cog"></i> <span>Account Settings</span></a></li>
+    </ul>
+
+    <div class="sidebar-footer">
+        <div class="readonly-chip">
+            <i class="fas fa-shield-alt"></i>
+            <span>Institution-Isolated Read-Only Monitoring</span>
+        </div>
+    </div>
+</aside>
+
+<div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+<div class="main-wrapper">
+    <header class="topbar">
+        <div class="topbar-left">
+            <button type="button" class="btn-hamburger" id="mobileMenuToggle" aria-label="Toggle Menu"><i class="fas fa-bars"></i></button>
+            <h1 class="page-title" id="currentViewTitle">Overview</h1>
+        </div>
+        <div class="topbar-right">
+            <button type="button" class="btn-primary" id="refreshBtn" title="Refresh Analytics"><i class="fas fa-sync-alt"></i> Refresh</button>
+            <div class="rep-profile">
+                <div class="rep-avatar" id="repAvatar">R</div>
+                <div class="rep-meta">
+                    <div class="name" id="repName">Representative</div>
+                    <div class="role" id="repRoleLabel">Institution Head</div>
+                </div>
+            </div>
+            <button type="button" class="btn-logout" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> <span id="logoutBtnText">Logout</span></button>
+        </div>
+    </header>
+
+    <main class="content">
+        <!-- SUPER ADMIN INSTITUTION SWITCHER BAR (Shown ONLY when Super Admin monitors) -->
+        <div class="admin-monitor-bar" id="adminMonitorBar">
+            <div>
+                <strong style="color:#1e40af;"><i class="fas fa-eye"></i> Super Admin Monitoring Mode</strong>
+                <span style="font-size:0.82rem; color:#1e3a8a; margin-left:8px;">Switch between participating institutions directly:</span>
+            </div>
+            <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                <select id="adminMonitorInstSelect" style="padding:7px 12px; border-radius:8px; border:1.5px solid #93c5fd; font-family:inherit; font-weight:600;"></select>
+                <a href="../admin/dashboard.html" class="btn-primary" style="text-decoration:none; background:#1e40af;"><i class="fas fa-arrow-left"></i> Back to Super Admin</a>
+            </div>
+        </div>
+
+        <!-- PROMINENT INSTITUTION WELCOME BANNER -->
+        <div class="hero-welcome">
+            <div>
+                <h2 id="heroInstitutionTitle">Institution Mobilization Dashboard</h2>
+                <p id="heroWelcomeMessage">Welcome, Institutional Representative</p>
+            </div>
+            <div style="text-align:right; font-size:0.82rem; color:#d1fae5;">
+                <div><i class="fas fa-globe-africa"></i> Timezone: Africa/Lagos (WAT)</div>
+                <div id="heroUpdatedAt">Loading...</div>
+            </div>
+        </div>
+
+        <!-- GLOBAL REPORTING PERIOD SELECTOR -->
+        <div class="period-bar">
+            <div class="period-field">
+                <label for="globalPeriod">Reporting Period</label>
+                <select id="globalPeriod">
+                    <option value="today">Today</option>
+                    <option value="last7days">Last 7 Days</option>
+                    <option value="last30days" selected>Last 30 Days</option>
+                    <option value="thisMonth">This Month</option>
+                    <option value="previousMonth">Previous Month</option>
+                    <option value="custom">Custom Date Range</option>
+                    <option value="allTime">All-Time Statistics</option>
+                </select>
+            </div>
+            <div class="period-field" id="customStartWrap" style="display:none;">
+                <label for="globalStartDate">Start Date</label>
+                <input type="date" id="globalStartDate">
+            </div>
+            <div class="period-field" id="customEndWrap" style="display:none;">
+                <label for="globalEndDate">End Date</label>
+                <input type="date" id="globalEndDate">
+            </div>
+            <button type="button" class="btn-primary" id="applyPeriodBtn"><i class="fas fa-filter"></i> Apply Period</button>
+            <div id="periodRangeLabel" style="margin-left:auto; font-size:0.8rem; color:var(--text-muted); font-weight:600;"></div>
+        </div>
+
+        <!-- VIEW 1: OVERVIEW -->
+        <section class="inst-view active" id="view-overview">
+            <div class="kpi-grid" id="overviewKpiGrid"></div>
+
+            <div class="insights-grid">
+                <div class="insight-card">
+                    <h4><i class="fas fa-trophy"></i> Top Performers</h4>
+                    <ul class="insight-list" id="insightTopPerformers"></ul>
+                </div>
+                <div class="insight-card">
+                    <h4><i class="fas fa-fire"></i> Highest Recent Period Activity</h4>
+                    <ul class="insight-list" id="insightRecentCaptains"></ul>
+                </div>
+                <div class="insight-card">
+                    <h4><i class="fas fa-exclamation-triangle"></i> Validation &amp; Period Alerts</h4>
+                    <ul class="insight-list" id="insightAlerts"></ul>
+                </div>
+            </div>
+
+            <div class="charts-grid">
+                <div class="chart-card">
+                    <h4><i class="fas fa-chart-line"></i> Daily Registration Trend</h4>
+                    <p class="sub">Timestamped registrations in selected period</p>
+                    <div class="chart-wrap"><canvas id="ovChartDaily"></canvas></div>
+                </div>
+                <div class="chart-card">
+                    <h4><i class="fas fa-users"></i> Student vs Staff Distribution</h4>
+                    <p class="sub">Membership composition within this institution</p>
+                    <div class="chart-wrap"><canvas id="ovChartStudentStaff"></canvas></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW 2: CAMPUS CAPTAINS -->
+        <section class="inst-view" id="view-campusCaptains">
+            <div class="card">
+                <div class="card-header">
+                    <h3><i class="fas fa-crown"></i> Campus Captain Performance &amp; Rankings</h3>
+                    <div class="controls">
+                        <input type="text" id="campusCapSearch" placeholder="Search captain or code...">
+                        <select id="campusCapSort">
+                            <option value="totalAttributed:desc">Rank: Total Registrations</option>
+                            <option value="periodAttributed:desc">Rank: Period Registrations</option>
+                            <option value="pvcValidationPct:desc">Rank: PVC Validation %</option>
+                            <option value="vinValidationPct:desc">Rank: VIN Validation %</option>
+                            <option value="growthCount:desc">Rank: Registration Growth</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Rank</th>
+                                <th>Full Name</th>
+                                <th>Code</th>
+                                <th>Phone</th>
+                                <th>Total</th>
+                                <th>Period New</th>
+                                <th>Growth</th>
+                                <th>PVC Valid / Unval</th>
+                                <th>PVC %</th>
+                                <th>VIN Valid / Unval</th>
+                                <th>VIN %</th>
+                                <th>Profile</th>
+                            </tr>
+                        </thead>
+                        <tbody id="campusCapTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW 3: STAFF CAPTAINS -->
+        <section class="inst-view" id="view-staffCaptains">
+            <div class="card">
+                <div class="card-header">
+                    <h3><i class="fas fa-user-shield"></i> Staff Captain Performance &amp; Rankings</h3>
+                    <div class="controls">
+                        <input type="text" id="staffCapSearch" placeholder="Search staff captain or code...">
+                        <select id="staffCapSort">
+                            <option value="totalAttributed:desc">Rank: Total Registrations</option>
+                            <option value="periodAttributed:desc">Rank: Period Registrations</option>
+                            <option value="pvcValidationPct:desc">Rank: PVC Validation %</option>
+                            <option value="vinValidationPct:desc">Rank: VIN Validation %</option>
+                            <option value="growthCount:desc">Rank: Registration Growth</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Rank</th>
+                                <th>Full Name</th>
+                                <th>Code</th>
+                                <th>Phone</th>
+                                <th>Total</th>
+                                <th>Period New</th>
+                                <th>Growth</th>
+                                <th>PVC Valid / Unval</th>
+                                <th>PVC %</th>
+                                <th>VIN Valid / Unval</th>
+                                <th>VIN %</th>
+                                <th>Profile</th>
+                            </tr>
+                        </thead>
+                        <tbody id="staffCapTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW 4: REGISTRATION ANALYSIS -->
+        <section class="inst-view" id="view-registrationAnalysis">
+            <div class="kpi-grid" id="regAnalysisKpis"></div>
+            <div class="charts-grid">
+                <div class="chart-card">
+                    <h4>Daily Registration Trend</h4>
+                    <p class="sub">Registrations per day (Africa/Lagos)</p>
+                    <div class="chart-wrap"><canvas id="anChartDaily"></canvas></div>
+                </div>
+                <div class="chart-card">
+                    <h4>Weekly Registration Trend</h4>
+                    <p class="sub">ISO week registration volume</p>
+                    <div class="chart-wrap"><canvas id="anChartWeekly"></canvas></div>
+                </div>
+                <div class="chart-card">
+                    <h4>Monthly Registration Trend</h4>
+                    <p class="sub">Monthly mobilization trajectory</p>
+                    <div class="chart-wrap"><canvas id="anChartMonthly"></canvas></div>
+                </div>
+                <div class="chart-card">
+                    <h4>Student vs Staff Distribution</h4>
+                    <p class="sub">Institution cohort distribution</p>
+                    <div class="chart-wrap"><canvas id="anChartStudentStaff"></canvas></div>
+                </div>
+                <div class="chart-card">
+                    <h4>Campus Captain Comparison (Top 12)</h4>
+                    <p class="sub">Total vs selected period output</p>
+                    <div class="chart-wrap"><canvas id="anChartCampusCaps"></canvas></div>
+                </div>
+                <div class="chart-card">
+                    <h4>Staff Captain Comparison (Top 12)</h4>
+                    <p class="sub">Total vs selected period output</p>
+                    <div class="chart-wrap"><canvas id="anChartStaffCaps"></canvas></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW 5: PVC & VIN VALIDATION -->
+        <section class="inst-view" id="view-validation">
+            <div class="kpi-grid" id="valKpiGrid"></div>
+            <div class="charts-grid">
+                <div class="chart-card">
+                    <h4>PVC Validation Status</h4>
+                    <p class="sub">Strict verification: hasPvc === true</p>
+                    <div class="chart-wrap"><canvas id="valChartPvc"></canvas></div>
+                </div>
+                <div class="chart-card">
+                    <h4>VIN Validation Status</h4>
+                    <p class="sub">INEC 17–20 character alphanumeric format check</p>
+                    <div class="chart-wrap"><canvas id="valChartVin"></canvas></div>
+                </div>
+                <div class="chart-card">
+                    <h4>Validation Rate by Campus Captain (%)</h4>
+                    <p class="sub">PVC % vs VIN % per campus captain</p>
+                    <div class="chart-wrap"><canvas id="valChartCampusRates"></canvas></div>
+                </div>
+                <div class="chart-card">
+                    <h4>Validation Rate by Staff Captain (%)</h4>
+                    <p class="sub">PVC % vs VIN % per staff captain</p>
+                    <div class="chart-wrap"><canvas id="valChartStaffRates"></canvas></div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h3><i class="fas fa-exclamation-circle"></i> Captains with Low Validation Rates (&lt; 70%)</h3>
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Captain Name</th>
+                                <th>Role</th>
+                                <th>Attributed Total</th>
+                                <th>PVC Valid / Rate</th>
+                                <th>VIN Valid / Rate</th>
+                                <th>Profile</th>
+                            </tr>
+                        </thead>
+                        <tbody id="lowValTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW 6: MEMBERS (PAGINATED, FILTERABLE, MASKED VIN) -->
+        <section class="inst-view" id="view-members">
+            <div class="notice-strip">
+                <i class="fas fa-user-secret"></i>
+                <strong>Privacy &amp; Read-Only Policy:</strong> Complete VIN numbers are masked on the server for institutional monitoring. Use the validation filters below to identify unvalidated cohorts and coordinate follow-up through assigned captains.
+            </div>
+            <div class="card">
+                <div class="card-header">
+                    <h3><i class="fas fa-users"></i> Institution Registered Members</h3>
+                    <div class="controls">
+                        <input type="text" id="memSearch" placeholder="Search name, email, phone...">
+                        <select id="memCategory">
+                            <option value="all">All Categories</option>
+                            <option value="student">Students Only</option>
+                            <option value="staff">Staff Only</option>
+                        </select>
+                        <select id="memCampusCap">
+                            <option value="ALL">All Campus Captains</option>
+                        </select>
+                        <select id="memStaffCap">
+                            <option value="ALL">All Staff Captains</option>
+                        </select>
+                        <select id="memPvcStatus">
+                            <option value="all">PVC: All</option>
+                            <option value="validated">PVC: Validated</option>
+                            <option value="unvalidated">PVC: Not Validated</option>
+                        </select>
+                        <select id="memVinStatus">
+                            <option value="all">VIN: All</option>
+                            <option value="validated">VIN: Validated</option>
+                            <option value="unvalidated">VIN: Not Validated</option>
+                        </select>
+                        <select id="memSort">
+                            <option value="createdAt:desc">Newest First</option>
+                            <option value="createdAt:asc">Oldest First</option>
+                            <option value="fullName:asc">Name (A-Z)</option>
+                            <option value="lgaOfRegistration:asc">LGA (A-Z)</option>
+                        </select>
+                        <button type="button" class="btn-primary" id="memFilterBtn"><i class="fas fa-search"></i> Filter</button>
+                    </div>
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Full Name</th>
+                                <th>Category / Role</th>
+                                <th>Phone</th>
+                                <th>Email</th>
+                                <th>LGA</th>
+                                <th>Attributed Captain</th>
+                                <th>PVC</th>
+                                <th>VIN Status</th>
+                                <th>VIN (Masked)</th>
+                                <th>Registered</th>
+                            </tr>
+                        </thead>
+                        <tbody id="membersTableBody"></tbody>
+                    </table>
+                </div>
+                <div class="pagination-bar">
+                    <span id="memPageInfo">Showing 0 records</span>
+                    <div style="display:flex; gap:8px;">
+                        <button type="button" class="btn-primary" id="memPrevBtn" style="padding:6px 14px;">Previous</button>
+                        <button type="button" class="btn-primary" id="memNextBtn" style="padding:6px 14px;">Next</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW 7: REPORTS (INSTITUTION-ONLY EXCEL & PDF) -->
+        <section class="inst-view" id="view-reports">
+            <div class="card" style="padding:1.5rem;">
+                <h3 style="font-size:1.2rem; font-weight:800; color:var(--primary-deep); margin-bottom:0.4rem;">
+                    <i class="fas fa-file-export"></i> Institutional Mobilization Report Export
+                </h3>
+                <p style="font-size:0.86rem; color:var(--text-muted); margin-bottom:1.3rem;">
+                    Export a 6-sheet formatted Excel workbook (with charts) or a print-ready PDF leadership report scoped strictly to your institution.
+                </p>
+
+                <div class="period-bar" style="box-shadow:none; border:1px solid var(--border-light); margin-bottom:1.2rem;">
+                    <div class="period-field">
+                        <label for="repCaptain">Filter by Captain</label>
+                        <select id="repCaptain">
+                            <option value="ALL">All Campus &amp; Staff Captains</option>
+                        </select>
+                    </div>
+                    <div class="period-field">
+                        <label for="repMembership">Membership Category</label>
+                        <select id="repMembership">
+                            <option value="combined">Combined (All)</option>
+                            <option value="student">Students Only</option>
+                            <option value="staff">Staff Only</option>
+                        </select>
+                    </div>
+                    <div class="period-field">
+                        <label for="repValStatus">Validation Status</label>
+                        <select id="repValStatus">
+                            <option value="all">All Records</option>
+                            <option value="pvc_valid">PVC Validated Only</option>
+                            <option value="pvc_unvalidated">PVC Unvalidated Only</option>
+                            <option value="vin_valid">VIN Validated Only</option>
+                            <option value="vin_unvalidated">VIN Unvalidated Only</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div style="display:flex; gap:12px; flex-wrap:wrap;">
+                    <button type="button" class="btn-primary btn-excel" id="btnExportInstExcel" style="padding:11px 22px; font-size:0.9rem;">
+                        <i class="fas fa-file-excel"></i> Download Excel Workbook (.xlsx)
+                    </button>
+                    <button type="button" class="btn-primary btn-pdf" id="btnExportInstPdf" style="padding:11px 22px; font-size:0.9rem;">
+                        <i class="fas fa-file-pdf"></i> Download Print-Ready PDF
+                    </button>
+                </div>
+                <div id="exportStatusText" style="margin-top:0.9rem; font-size:0.84rem; color:var(--text-muted);"></div>
+            </div>
+        </section>
+
+        <!-- VIEW 8: ACCOUNT SETTINGS -->
+        <section class="inst-view" id="view-accountSettings">
+            <div class="settings-grid">
+                <div class="settings-card">
+                    <h4><i class="fas fa-id-badge"></i> Representative Profile &amp; Institution</h4>
+                    <form id="profileForm">
+                        <div class="form-group">
+                            <label>Assigned Institution (Locked)</label>
+                            <input type="text" id="setInstitution" readonly style="background:#f1f5f9; font-weight:700;">
+                        </div>
+                        <div class="form-group">
+                            <label>Email Address (Locked)</label>
+                            <input type="email" id="setEmail" readonly style="background:#f1f5f9;">
+                        </div>
+                        <div class="form-group">
+                            <label for="setFullName">Full Name</label>
+                            <input type="text" id="setFullName" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="setPhone">Phone Number</label>
+                            <input type="tel" id="setPhone" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="setTitle">Official Title</label>
+                            <input type="text" id="setTitle">
+                        </div>
+                        <button type="submit" class="btn-primary" id="saveProfileBtn"><i class="fas fa-save"></i> Update Profile</button>
+                    </form>
+                </div>
+
+                <div class="settings-card">
+                    <h4><i class="fas fa-key"></i> Change Account Password</h4>
+                    <form id="passwordForm">
+                        <div class="form-group">
+                            <label for="curPassword">Current Password</label>
+                            <input type="password" id="curPassword" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="newPassword">New Password (min 8 characters)</label>
+                            <input type="password" id="newPassword" minlength="8" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="confirmNewPassword">Confirm New Password</label>
+                            <input type="password" id="confirmNewPassword" minlength="8" required>
+                        </div>
+                        <button type="submit" class="btn-primary" id="savePasswordBtn"><i class="fas fa-lock"></i> Update Password</button>
+                    </form>
+                </div>
+            </div>
+        </section>
+    </main>
+</div>
+
+<!-- CAPTAIN DETAIL MODAL -->
+<div class="modal-overlay" id="captainDetailModal">
+    <div class="modal-box">
+        <div class="modal-header">
+            <div>
+                <h3 id="capModalTitle" style="font-size:1.2rem; font-weight:800; color:var(--primary-deep);">Captain Profile</h3>
+                <p id="capModalSub" style="font-size:0.82rem; color:var(--text-muted); margin-top:2px;"></p>
+            </div>
+            <button type="button" class="modal-close" id="closeCapModalBtn">&times;</button>
+        </div>
+
+        <div class="kpi-grid" id="capDetailKpis" style="margin-bottom:1.2rem;"></div>
+
+        <div class="chart-card" style="margin-bottom:1.2rem;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+                <h4 style="margin:0;">Captain Registration Activity</h4>
+                <div style="display:flex; gap:6px;">
+                    <button type="button" class="btn-primary" data-cap-trend="daily" style="padding:4px 10px; font-size:0.75rem;">Daily</button>
+                    <button type="button" class="btn-primary" data-cap-trend="weekly" style="padding:4px 10px; font-size:0.75rem; opacity:0.65;">Weekly</button>
+                    <button type="button" class="btn-primary" data-cap-trend="monthly" style="padding:4px 10px; font-size:0.75rem; opacity:0.65;">Monthly</button>
+                </div>
+            </div>
+            <div class="chart-wrap" style="height:220px;"><canvas id="capDetailChart"></canvas></div>
+        </div>
+
+        <div class="card" style="margin-bottom:0;">
+            <div class="card-header">
+                <h3 style="font-size:0.98rem;"><i class="fas fa-users"></i> Attributed Members (Read-Only, Masked VIN)</h3>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Full Name</th>
+                            <th>Category</th>
+                            <th>Phone</th>
+                            <th>PVC Status</th>
+                            <th>VIN Status</th>
+                            <th>VIN (Masked)</th>
+                            <th>Registered</th>
+                        </tr>
+                    </thead>
+                    <tbody id="capDetailMembersBody"></tbody>
+                </table>
+            </div>
+            <div class="pagination-bar">
+                <span id="capMemPageInfo"></span>
+                <div style="display:flex; gap:8px;">
+                    <button type="button" class="btn-primary" id="capMemPrevBtn" style="padding:5px 12px; font-size:0.78rem;">Prev</button>
+                    <button type="button" class="btn-primary" id="capMemNextBtn" style="padding:5px 12px; font-size:0.78rem;">Next</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="./institution-dashboard.js"></script>
+</body>
+</html>

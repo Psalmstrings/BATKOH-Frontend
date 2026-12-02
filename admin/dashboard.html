@@ -1459,6 +1459,13 @@
                 <span class="badge-count" id="badgeStaffCaptainCount">0</span>
             </a>
         </li>
+        <li>
+            <a class="nav-link" data-view="institutionalHeads">
+                <i class="fas fa-landmark"></i>
+                <span>Institutional Heads</span>
+                <span class="badge-count" id="badgeIhCount">0</span>
+            </a>
+        </li>
 
         <li class="menu-header">Export & Tools</li>
         <li>
@@ -1482,6 +1489,9 @@
         </a>
         <a href="../coordinator/login.html" target="_blank" class="btn-captain-link" onclick="closeMobileSidebar()" style="background:rgba(124,58,237,0.18); border-color:rgba(167,139,250,0.4); color:#c4b5fd; margin-top:6px;">
             <i class="fas fa-external-link-alt"></i> Coordinator Portal Login
+        </a>
+        <a href="../institution/login.html" target="_blank" class="btn-captain-link" onclick="closeMobileSidebar()" style="background:rgba(8,149,70,0.28); border-color:rgba(156,200,51,0.4); color:#d9f99d; margin-top:6px;">
+            <i class="fas fa-landmark"></i> Institutional Head Portal
         </a>
     </div>
 </aside>
@@ -2612,7 +2622,173 @@
                 </div>
             </div>
         </section>
+
+        <!-- VIEW 8: INSTITUTIONAL HEADS MANAGEMENT (SUPER ADMIN) -->
+        <section class="dashboard-view" id="view-institutionalHeads">
+            <div class="card" style="padding: 1.5rem; margin-bottom: 1.5rem;">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:1rem;">
+                    <div>
+                        <h2 style="font-size:1.35rem; font-weight:800; color:var(--primary-dark); display:flex; align-items:center; gap:9px;">
+                            <i class="fas fa-landmark"></i> Institutional Heads &amp; Vice-Chancellor Accounts
+                        </h2>
+                        <p style="font-size:0.86rem; color:var(--text-muted); margin-top:3px;">
+                            Create and manage institution-isolated accounts for Vice-Chancellors, Registrars, and designated institutional representatives.
+                        </p>
+                    </div>
+                    <button type="button" class="btn-export" onclick="window.openCreateIhModal()" style="background:var(--primary-dark); padding:10px 18px;">
+                        <i class="fas fa-plus-circle"></i> + Create Institutional Head
+                    </button>
+                </div>
+
+                <!-- Quick Institution Dashboard Switcher for Super Admin Monitoring -->
+                <div style="background:#eff6ff; border:1px solid #bfdbfe; border-radius:12px; padding:1rem 1.2rem; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; margin-bottom:1.25rem;">
+                    <div style="font-size:0.85rem; color:#1e3a8a;">
+                        <strong><i class="fas fa-eye"></i> Monitor Any Institution Dashboard:</strong> Switch directly to any participating institution's dedicated mobilization portal.
+                    </div>
+                    <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                        <select id="ihQuickMonitorSelect" class="filter-select" style="min-width:260px;">
+                            <option value="">-- Switch &amp; Monitor Any Institution Dashboard --</option>
+                        </select>
+                        <button type="button" class="btn-export" id="ihBtnMonitorGo" style="background:#1e40af;">
+                            <i class="fas fa-external-link-alt"></i> Open Dashboard
+                        </button>
+                    </div>
+                </div>
+
+                <!-- One-time Activation / Reset Link Display Box -->
+                <div id="ihActivationResultBox" style="display:none; background:#f0fdf4; border:1.5px solid #86efac; border-radius:12px; padding:1.1rem 1.25rem; margin-bottom:1.25rem;">
+                    <div style="font-weight:800; color:#166534; font-size:0.95rem; margin-bottom:6px;">
+                        <i class="fas fa-key"></i> Secure One-Time Password Setup Link Generated
+                    </div>
+                    <p id="ihActivationDesc" style="font-size:0.83rem; color:#14532d; margin-bottom:8px;"></p>
+                    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                        <input type="text" id="ihActivationLinkInput" readonly style="flex:1; min-width:240px; padding:9px 12px; border-radius:8px; border:1px solid #86efac; font-family:monospace; font-size:0.82rem; background:#fff;">
+                        <button type="button" class="btn-export" onclick="window.copyIhActivationLink()" style="background:#059669;">
+                            <i class="fas fa-copy"></i> Copy Setup Link
+                        </button>
+                    </div>
+                </div>
+
+                <div class="table-controls" style="margin-bottom:1rem;">
+                    <div class="search-box">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="ihSearchInput" placeholder="Search representative or institution...">
+                    </div>
+                    <select id="ihStatusFilter" class="filter-select">
+                        <option value="">All Account Statuses</option>
+                        <option value="active">Active</option>
+                        <option value="pending_activation">Pending Activation</option>
+                        <option value="deactivated">Deactivated</option>
+                        <option value="revoked">Revoked</option>
+                    </select>
+                </div>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Representative Name</th>
+                                <th>Email</th>
+                                <th>Phone</th>
+                                <th>Assigned Institution</th>
+                                <th>Status</th>
+                                <th>Date Created</th>
+                                <th>Last Login</th>
+                                <th style="text-align:center;">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="ihTableBody">
+                            <tr><td colspan="8" style="text-align:center; padding:2rem;">Loading institutional accounts...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
     </main>
+</div>
+
+<!-- Create Institutional Head Modal -->
+<div class="modal-overlay" id="ihCreateModal">
+    <div class="modal-box" style="max-width:560px;">
+        <div class="modal-header">
+            <h3><i class="fas fa-user-plus"></i> Create Institutional Representative</h3>
+            <button type="button" class="modal-close" onclick="window.closeCreateIhModal()">&times;</button>
+        </div>
+        <form id="ihCreateForm">
+            <div class="modal-grid">
+                <div class="modal-form-group full-col">
+                    <label for="ihCreateInstId">Assigned Institution *</label>
+                    <select id="ihCreateInstId" required>
+                        <option value="">-- Select Participating Institution --</option>
+                    </select>
+                </div>
+                <div class="modal-form-group full-col">
+                    <label for="ihCreateFullName">Full Name *</label>
+                    <input type="text" id="ihCreateFullName" placeholder="e.g. Prof. Adeyemi Ogunleye" required>
+                </div>
+                <div class="modal-form-group">
+                    <label for="ihCreateEmail">Email Address *</label>
+                    <input type="email" id="ihCreateEmail" placeholder="vc@institution.edu.ng" required>
+                </div>
+                <div class="modal-form-group">
+                    <label for="ihCreatePhone">Phone Number *</label>
+                    <input type="tel" id="ihCreatePhone" placeholder="08012345678" required>
+                </div>
+                <div class="modal-form-group full-col">
+                    <label for="ihCreateTitle">Official Title</label>
+                    <input type="text" id="ihCreateTitle" value="Vice-Chancellor / Institution Head">
+                </div>
+            </div>
+            <p style="font-size:0.78rem; color:var(--text-muted); margin-top:0.8rem;">
+                No plaintext password is created. A secure one-time activation link will be generated for the representative to set their own password.
+            </p>
+            <div id="ihCreateError" class="modal-msg"></div>
+            <div class="modal-footer">
+                <button type="button" class="btn-modal-cancel" onclick="window.closeCreateIhModal()">Cancel</button>
+                <button type="submit" class="btn-modal-save" id="ihCreateSubmitBtn"><i class="fas fa-check-circle"></i> Create Account</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Edit Institutional Head Modal -->
+<div class="modal-overlay" id="ihEditModal">
+    <div class="modal-box" style="max-width:560px;">
+        <div class="modal-header">
+            <h3><i class="fas fa-user-edit"></i> Edit Institutional Representative</h3>
+            <button type="button" class="modal-close" onclick="window.closeEditIhModal()">&times;</button>
+        </div>
+        <form id="ihEditForm">
+            <input type="hidden" id="ihEditId">
+            <div class="modal-grid">
+                <div class="modal-form-group full-col">
+                    <label for="ihEditInstId">Assigned Institution *</label>
+                    <select id="ihEditInstId" required></select>
+                </div>
+                <div class="modal-form-group full-col">
+                    <label for="ihEditFullName">Full Name *</label>
+                    <input type="text" id="ihEditFullName" required>
+                </div>
+                <div class="modal-form-group">
+                    <label for="ihEditEmail">Email Address *</label>
+                    <input type="email" id="ihEditEmail" required>
+                </div>
+                <div class="modal-form-group">
+                    <label for="ihEditPhone">Phone Number *</label>
+                    <input type="tel" id="ihEditPhone" required>
+                </div>
+                <div class="modal-form-group full-col">
+                    <label for="ihEditTitle">Official Title</label>
+                    <input type="text" id="ihEditTitle">
+                </div>
+            </div>
+            <div id="ihEditError" class="modal-msg"></div>
+            <div class="modal-footer">
+                <button type="button" class="btn-modal-cancel" onclick="window.closeEditIhModal()">Cancel</button>
+                <button type="submit" class="btn-modal-save"><i class="fas fa-save"></i> Save Changes</button>
+            </div>
+        </form>
+    </div>
 </div>
 
 <!-- Edit Student / Coordinator Modal (Requirement 6) -->
@@ -3088,6 +3264,7 @@
             campusCoordinators: 'Campus & Staff Coordinators',
             campusCaptains: 'Campus Captains',
             staffCaptains: 'Staff Captains',
+            institutionalHeads: 'Institutional Heads',
             stateCoordinators: 'State Coordinators & Executive',
             couponExport: 'Coupon & Export Hub',
             dataMaintenance: 'Data Maintenance & Cleanup'
@@ -3099,6 +3276,8 @@
             loadMaintenanceData();
         } else if (viewName === 'analyticsReports' && typeof window.initAnalyticsReportsView === 'function') {
             window.initAnalyticsReportsView();
+        } else if (viewName === 'institutionalHeads' && typeof window.initInstitutionalHeadsView === 'function') {
+            window.initInstitutionalHeadsView();
         }
     }
 
@@ -4962,5 +5141,6 @@
     }
 </script>
 <script src="./analytics-reports.js"></script>
+<script src="./institutional-heads.js"></script>
 </body>
 </html>
