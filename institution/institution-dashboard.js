@@ -9,7 +9,7 @@
     const API_BASE =
         window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
             ? 'http://localhost:3000/api'
-            : 'https://batkoh-backend.onrender.com/api';
+            : 'https://batkoh-backend.onrender.com/apii';
 
     const params = new URLSearchParams(window.location.search);
     const monitorInstParam = params.get('monitorInstitutionId');
