@@ -103,7 +103,7 @@
         const token = getToken();
         if (!token) return;
         try {
-            const res = await fetch(`${API_BASE}/admin/analytics/filters`, {
+            const res = await BATKOH_API.fetch(`${API_BASE}/admin/analytics/filters`, {
                 headers: { Authorization: `Bearer ${token}` },
             });
             const json = await res.json();
@@ -184,7 +184,7 @@
 
         try {
             const qs = buildQueryString(f);
-            const res = await fetch(`${API_BASE}/admin/analytics/overview?${qs}`, {
+            const res = await BATKOH_API.fetch(`${API_BASE}/admin/analytics/overview?${qs}`, {
                 headers: { Authorization: `Bearer ${token}` },
             });
             setProgress(true, 75, 'Rendering charts and performance tables...');
@@ -237,7 +237,7 @@
         setProgress(true, 12, `Starting ${format.toUpperCase()} report generation job...`);
 
         try {
-            const startRes = await fetch(`${API_BASE}/admin/analytics/jobs/export`, {
+            const startRes = await BATKOH_API.fetch(`${API_BASE}/admin/analytics/jobs/export`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -255,7 +255,7 @@
 
             while (jobStatus.status === 'processing') {
                 await new Promise((r) => setTimeout(r, 450));
-                const pollRes = await fetch(`${API_BASE}/admin/analytics/jobs/${jobId}`, {
+                const pollRes = await BATKOH_API.fetch(`${API_BASE}/admin/analytics/jobs/${jobId}`, {
                     headers: { Authorization: `Bearer ${token}` },
                 });
                 const pollJson = await pollRes.json();
@@ -271,7 +271,7 @@
             }
 
             setProgress(true, 96, 'Downloading file...');
-            const dlRes = await fetch(`${API_BASE}/admin/analytics/jobs/${jobId}/download`, {
+            const dlRes = await BATKOH_API.fetch(`${API_BASE}/admin/analytics/jobs/${jobId}/download`, {
                 headers: { Authorization: `Bearer ${token}` },
             });
             if (!dlRes.ok) {

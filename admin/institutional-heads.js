@@ -45,8 +45,8 @@
 
         try {
             const [instRes, headRes] = await Promise.all([
-                fetch(`${API_BASE}/admin/institutions`, { headers: { Authorization: `Bearer ${token}` } }),
-                fetch(`${API_BASE}/admin/institutional-heads`, { headers: { Authorization: `Bearer ${token}` } }),
+                BATKOH_API.fetch(`${API_BASE}/admin/institutions`, { headers: { Authorization: `Bearer ${token}` } }),
+                BATKOH_API.fetch(`${API_BASE}/admin/institutional-heads`, { headers: { Authorization: `Bearer ${token}` } }),
             ]);
 
             const instJson = await instRes.json();
@@ -215,7 +215,7 @@
         if (!confirm(`Are you sure you want to ${label} this institutional representative?`)) return;
 
         try {
-            const res = await fetch(`${API_BASE}/admin/institutional-heads/${id}/status`, {
+            const res = await BATKOH_API.fetch(`${API_BASE}/admin/institutional-heads/${id}/status`, {
                 method: 'PATCH',
                 headers: {
                     'Content-Type': 'application/json',
@@ -240,7 +240,7 @@
             return;
         }
         try {
-            const res = await fetch(`${API_BASE}/admin/institutional-heads/${id}/reset-access`, {
+            const res = await BATKOH_API.fetch(`${API_BASE}/admin/institutional-heads/${id}/reset-access`, {
                 method: 'POST',
                 headers: { Authorization: `Bearer ${getToken()}` },
             });
@@ -304,7 +304,7 @@
             };
 
             try {
-                const res = await fetch(`${API_BASE}/admin/institutional-heads`, {
+                const res = await BATKOH_API.fetch(`${API_BASE}/admin/institutional-heads`, {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
@@ -346,7 +346,7 @@
             };
 
             try {
-                const res = await fetch(`${API_BASE}/admin/institutional-heads/${id}`, {
+                const res = await BATKOH_API.fetch(`${API_BASE}/admin/institutional-heads/${id}`, {
                     method: 'PUT',
                     headers: {
                         'Content-Type': 'application/json',

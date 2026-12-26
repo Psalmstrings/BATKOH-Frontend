@@ -1363,16 +1363,10 @@
 ============================================================== -->
 
 <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script src="./js/api-config.js?v=20261226"></script>
 
 
 <script>
-
-    /* =========================================================
-       API CONFIGURATION
-    ========================================================= */
-    const API_BASE = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
-        ? 'http://localhost:3000/api'
-        : 'https://batkoh-backend.onrender.com/api';
 
     /* =========================================================
        ELEMENTS
@@ -2254,8 +2248,8 @@
                 ------------------------------------------------- */
 
                 const response =
-                    await fetch(
-                        `${API_BASE}/students/`,
+                    await BATKOH_API.fetch(
+                        '/students/',
                         {
 
                             method: "POST",

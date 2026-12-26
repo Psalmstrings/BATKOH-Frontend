@@ -1198,12 +1198,8 @@
     <i class="fas fa-info-circle"></i> <span id="toastMsg">Notification</span>
 </div>
 
+<script src="../js/api-config.js?v=20261226"></script>
 <script>
-    const API_BASE = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
-        ? 'http://localhost:3000/api'
-        : 'https://batkoh-backend.onrender.com/api';
-
-    
     const STRICT_VIN_REGEX = /^[A-Z0-9]{17,20}$/;
 
     function maskVin(vin) {
@@ -1419,7 +1415,7 @@
     async function fetchMembers() {
         try {
             const token = localStorage.getItem('captainToken');
-            const response = await fetch(`${API_BASE}/students/captain/members`, {
+            const response = await BATKOH_API.fetch('/students/captain/members', {
                 headers: { 'Authorization': `Bearer ${token}` }
             });
 
@@ -1563,7 +1559,7 @@
 
         try {
             const token = localStorage.getItem('captainToken');
-            const response = await fetch(`${API_BASE}/students/captain/member/${memberId}`, {
+            const response = await BATKOH_API.fetch(`/students/captain/member/${memberId}`, {
                 method: 'PUT',
                 headers: {
                     'Content-Type': 'application/json',

@@ -6,11 +6,6 @@
  */
 
 (function () {
-    const API_BASE =
-        window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
-            ? 'http://localhost:3000/api'
-            : 'https://batkoh-backend.onrender.com/api';
-
     const params = new URLSearchParams(window.location.search);
     const monitorInstParam = params.get('monitorInstitutionId');
     const adminToken = localStorage.getItem('adminToken');
@@ -82,9 +77,9 @@
 
     function getApiPrefix() {
         if (isMonitorMode && activeMonitorInstId) {
-            return `${API_BASE}/admin/institutional-heads/monitor/${encodeURIComponent(activeMonitorInstId)}`;
+            return `/admin/institutional-heads/monitor/${encodeURIComponent(activeMonitorInstId)}`;
         }
-        return `${API_BASE}/institution`;
+        return `/institution`;
     }
 
     function getPeriodParams() {
@@ -101,7 +96,7 @@
     }
 
     async function apiFetch(url, options = {}) {
-        const res = await fetch(url, {
+        const res = await BATKOH_API.fetch(url, {
             ...options,
             headers: {
                 ...(options.headers || {}),

@@ -156,11 +156,8 @@
     </div>
 </div>
 
+<script src="../js/api-config.js?v=20261226"></script>
 <script>
-    const API_BASE = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
-        ? 'http://localhost:3000/api'
-        : 'https://batkoh-backend.onrender.com/api';
-
     document.getElementById('togglePassword').addEventListener('click', () => {
         const inp = document.getElementById('password');
         const icon = document.getElementById('toggleIcon');
@@ -181,7 +178,7 @@
         msg.style.display = 'none';
 
         try {
-            const res = await fetch(`${API_BASE}/institution/login`, {
+            const res = await BATKOH_API.fetch('/institution/login', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ email, password })

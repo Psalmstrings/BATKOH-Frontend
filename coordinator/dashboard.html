@@ -549,12 +549,8 @@
 <!-- Toast notification -->
 <div class="toast" id="toast"><span id="toastMsg"></span></div>
 
+<script src="../js/api-config.js?v=20261226"></script>
 <script>
-    const API_BASE = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
-        ? 'http://localhost:3000/api'
-        : 'https://batkoh-backend.onrender.com/api';
-
-    
     const VIN_REGEX = /^[A-Z0-9]{17,20}$/;
 
     function maskVin(vin) {
@@ -749,7 +745,7 @@
     async function fetchSchoolData() {
         try {
             const token = localStorage.getItem('coordinatorToken');
-            const res = await fetch(`${API_BASE}/students/coordinator/school`, {
+            const res = await BATKOH_API.fetch('/students/coordinator/school', {
                 headers: { 'Authorization': `Bearer ${token}` }
             });
 

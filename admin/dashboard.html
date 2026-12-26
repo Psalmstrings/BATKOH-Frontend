@@ -3149,13 +3149,8 @@
     </div>
 </div>
 
+<script src="../js/api-config.js?v=20261226"></script>
 <script>
-    // Base Configuration
-    const API_BASE = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
-        ? 'http://localhost:3000/api'
-        : 'https://batkoh-backend.onrender.com/api';
-
-    
     const VIN_REGEX = /^[A-Z0-9]{17,20}$/;
 
     function maskVin(vin) {
@@ -3290,7 +3285,7 @@
                 return;
             }
 
-            const res = await fetch(`${API_BASE}/students`, {
+            const res = await BATKOH_API.fetch(`${API_BASE}/students`, {
                 headers: { 'Authorization': `Bearer ${token}` }
             });
 
@@ -3651,7 +3646,7 @@
 
         try {
             const token = localStorage.getItem('adminToken');
-            const res = await fetch(`${API_BASE}/students/members?couponCode=${encodeURIComponent(code)}`, {
+            const res = await BATKOH_API.fetch(`${API_BASE}/students/members?couponCode=${encodeURIComponent(code)}`, {
                 headers: { 'Authorization': `Bearer ${token}` }
             });
 
@@ -3981,7 +3976,7 @@
 
         try {
             const token = localStorage.getItem('adminToken');
-            const res = await fetch(`${API_BASE}/students/${id}`, {
+            const res = await BATKOH_API.fetch(`${API_BASE}/students/${id}`, {
                 method: 'PUT',
                 headers: {
                     'Content-Type': 'application/json',
@@ -4198,7 +4193,7 @@
 
         try {
             const token = localStorage.getItem('adminToken');
-            const res = await fetch(`${API_BASE}/students/${recordToDeleteId}`, {
+            const res = await BATKOH_API.fetch(`${API_BASE}/students/${recordToDeleteId}`, {
                 method: 'DELETE',
                 headers: { 'Authorization': `Bearer ${token}` }
             });
@@ -4485,7 +4480,7 @@
 
         try {
             const token = localStorage.getItem('adminToken');
-            const res = await fetch(`${API_BASE}/students`, {
+            const res = await BATKOH_API.fetch(`${API_BASE}/students`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -4593,7 +4588,7 @@
             if (!token) return;
 
             // Load Stats
-            const resStats = await fetch(`${API_BASE}/admin/maintenance/stats`, {
+            const resStats = await BATKOH_API.fetch(`${API_BASE}/admin/maintenance/stats`, {
                 headers: { 'Authorization': `Bearer ${token}` }
             });
             const dataStats = await resStats.json();
@@ -4606,7 +4601,7 @@
             }
 
             // Load Institution Preview
-            const resInst = await fetch(`${API_BASE}/admin/maintenance/preview-institutions`, {
+            const resInst = await BATKOH_API.fetch(`${API_BASE}/admin/maintenance/preview-institutions`, {
                 headers: { 'Authorization': `Bearer ${token}` }
             });
             const dataInst = await resInst.json();
@@ -4636,7 +4631,7 @@
         showToast('Loading desktop workbook...', 'info');
         try {
             const token = localStorage.getItem('adminToken');
-            const res = await fetch(`${API_BASE}/admin/maintenance/preview-captains`, {
+            const res = await BATKOH_API.fetch(`${API_BASE}/admin/maintenance/preview-captains`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -4721,7 +4716,7 @@
 
                 // Send to backend preview
                 const token = localStorage.getItem('adminToken');
-                const res = await fetch(`${API_BASE}/admin/maintenance/preview-captains`, {
+                const res = await BATKOH_API.fetch(`${API_BASE}/admin/maintenance/preview-captains`, {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
@@ -4876,7 +4871,7 @@
                 sheets: maintParsedSheetsData || undefined
             };
 
-            const res = await fetch(`${API_BASE}/admin/maintenance/execute-captains`, {
+            const res = await BATKOH_API.fetch(`${API_BASE}/admin/maintenance/execute-captains`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -4996,7 +4991,7 @@
 
         try {
             const token = localStorage.getItem('adminToken');
-            const res = await fetch(`${API_BASE}/admin/maintenance/execute-institutions`, {
+            const res = await BATKOH_API.fetch(`${API_BASE}/admin/maintenance/execute-institutions`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -5044,7 +5039,7 @@
 
         try {
             const token = localStorage.getItem('adminToken');
-            const res = await fetch(`${API_BASE}/admin/maintenance/backups`, {
+            const res = await BATKOH_API.fetch(`${API_BASE}/admin/maintenance/backups`, {
                 headers: { 'Authorization': `Bearer ${token}` }
             });
             const data = await res.json();
@@ -5080,7 +5075,7 @@
 
     function downloadBackupFile(filename) {
         const token = localStorage.getItem('adminToken');
-        window.open(`${API_BASE}/admin/maintenance/download-backup/${encodeURIComponent(filename)}?token=${encodeURIComponent(token)}`, '_blank');
+        window.open(BATKOH_API.buildUrl(`/admin/maintenance/download-backup/${encodeURIComponent(filename)}?token=${encodeURIComponent(token)}`), '_blank');
     }
 
     // ── Export Previews ──
@@ -5140,7 +5135,7 @@
         fetchStudents();
     }
 </script>
-<script src="./analytics-reports.js"></script>
-<script src="./institutional-heads.js"></script>
+<script src="./analytics-reports.js?v=20261226"></script>
+<script src="./institutional-heads.js?v=20261226"></script>
 </body>
 </html>
