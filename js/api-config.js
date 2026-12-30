@@ -48,22 +48,34 @@
         }
     }
 
+    function stripTrailingSlash(path) {
+        if (!path || path === '/') return '/';
+        const qIndex = path.indexOf('?');
+        const pathname = qIndex >= 0 ? path.slice(0, qIndex) : path;
+        const query = qIndex >= 0 ? path.slice(qIndex) : '';
+        const cleanPath = pathname.length > 1 && pathname.endsWith('/')
+            ? pathname.slice(0, -1)
+            : pathname;
+        return cleanPath + query;
+    }
+
     function normalizeEndpoint(pathOrUrl) {
         const raw = String(pathOrUrl || '').trim();
         if (!raw) return '/';
         if (raw.startsWith(PRODUCTION_API_BASE)) {
-            return raw.slice(PRODUCTION_API_BASE.length) || '/';
+            return stripTrailingSlash(raw.slice(PRODUCTION_API_BASE.length) || '/');
         }
         if (raw.startsWith(LOCAL_API_BASE)) {
-            return raw.slice(LOCAL_API_BASE.length) || '/';
+            return stripTrailingSlash(raw.slice(LOCAL_API_BASE.length) || '/');
         }
         if (raw === SAME_ORIGIN_PROXY_BASE || raw.startsWith(SAME_ORIGIN_PROXY_BASE + '/')) {
-            return raw.slice(SAME_ORIGIN_PROXY_BASE.length) || '/';
+            return stripTrailingSlash(raw.slice(SAME_ORIGIN_PROXY_BASE.length) || '/');
         }
         if (/^https?:\/\//i.test(raw)) {
             return raw;
         }
-        return raw.startsWith('/') ? raw : '/' + raw;
+        const prefixed = raw.startsWith('/') ? raw : '/' + raw;
+        return stripTrailingSlash(prefixed);
     }
 
     function getEffectiveApiBase() {
@@ -121,14 +133,14 @@
 
         const endpoint = normalizeEndpoint(pathOrUrl);
         if (isLocalDev || /^https?:\/\//i.test(endpoint)) {
-            return fetchWithTimeout(buildUrl(endpoint), opts, customTimeout || 25000);
+            return fetchWithTimeout(buildUrl(endpoint), opts, customTimeout || 30000);
         }
 
         const primaryMode = getPreferredTransport();
         const fallbackMode = primaryMode === 'proxy' ? 'direct' : 'proxy';
         const primaryUrl = buildUrl(endpoint, primaryMode);
-        const primaryTimeout = customTimeout || (primaryMode === 'direct' ? 18000 : 30000);
-        const fallbackTimeout = customTimeout || 30000;
+        const primaryTimeout = customTimeout || (primaryMode === 'direct' ? 20000 : 45000);
+        const fallbackTimeout = customTimeout || 45000;
 
         try {
             const res = await fetchWithTimeout(primaryUrl, opts, primaryTimeout);
@@ -151,11 +163,41 @@
             }
             const fallbackUrl = buildUrl(endpoint, fallbackMode);
             const fallbackRes = await fetchWithTimeout(fallbackUrl, opts, fallbackTimeout);
-            if (fallbackRes.status !== 404 || fallbackMode === 'direct') {
+            if (fallbackRes.status !== 404) {
                 setPreferredTransport(fallbackMode);
             }
             return fallbackRes;
         }
+    }
+
+    /**
+     * Safely parses JSON response bodies without throwing SyntaxError on HTML/text error responses.
+     */
+    async function parseJsonSafe(response) {
+        try {
+            const text = await response.text();
+            if (!text) return {};
+            return JSON.parse(text);
+        } catch (e) {
+            return {};
+        }
+    }
+
+    /**
+     * Non-blocking warm-up ping to wake Render cold starts and pre-detect reachable transport
+     * while the user is filling a form or logging in.
+     */
+    let warmupPromise = null;
+    function warmup() {
+        if (!isHostedOrigin || warmupPromise) return warmupPromise;
+        warmupPromise = apiFetch('/health', {
+            method: 'GET',
+            cache: 'no-store',
+            timeoutMs: 45000,
+        }).catch(function () {
+            return null;
+        });
+        return warmupPromise;
     }
 
     function getNetworkErrorMessage(customMessage) {
@@ -173,6 +215,8 @@
         getBaseUrl: getEffectiveApiBase,
         buildUrl: buildUrl,
         fetch: apiFetch,
+        parseJsonSafe: parseJsonSafe,
+        warmup: warmup,
         getNetworkErrorMessage: getNetworkErrorMessage,
     };
 

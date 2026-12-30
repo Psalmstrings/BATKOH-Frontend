@@ -291,8 +291,11 @@
         </div>
     </div>
 
-    <script src="../js/api-config.js?v=20261226"></script>
+    <script src="../js/api-config.js?v=20261230"></script>
     <script>
+        if (window.BATKOH_API && typeof window.BATKOH_API.warmup === 'function') {
+            window.BATKOH_API.warmup();
+        }
         const form = document.getElementById('loginForm');
         const submitBtn = document.getElementById('submitBtn');
         const statusDiv = document.getElementById('statusMessage');
